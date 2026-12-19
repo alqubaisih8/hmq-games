@@ -18,6 +18,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 input[type=text]{width:100%;font-size:17px;min-height:50px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff}
 .scr{display:none;max-width:640px;margin:0 auto;padding:16px 16px 28px;min-height:100%}
 .scr.on{display:block}
+#sHome{padding-bottom:calc(28px + var(--ban,0px))}
+.adbtn{width:100%;margin-top:10px}
 h1{font-size:44px;line-height:1.02;margin:6px 0 4px;letter-spacing:-1px}
 h2{font-size:28px;line-height:1.1;margin:4px 0 14px}
 .sub{color:var(--soft);margin:0 0 18px}
@@ -178,6 +180,7 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;bor
       <button id="bHow" data-t="how">How to play</button>
       <button id="bSettings" data-t="settings">Settings</button>
     </div>
+    <button id="bNoAds" class="adbtn" hidden><span data-t="removeAds">Remove ads</span> <span id="noAdsPrice"></span></button>
   </div>
   <p class="err" id="homeErr"></p>
 </section>
@@ -268,7 +271,13 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;bor
   <p class="sec" data-t="privacy">Privacy</p>
   <div class="card">
     <p style="margin:0 0 8px" data-t="privShort">Names in your sets stay on this phone. Photos are optional and never saved. When you play online, your name and the game's names and photos go straight to the other players' phones. A free connection service only passes the code so phones can find each other.</p>
+    <p style="margin:0 0 8px" id="adNote" hidden data-t="adNote"></p>
     <a href="https://alqubaisih8.github.io/hmq-games/face-hunt/privacy.html" id="privLink" data-t="privacy">Privacy policy</a>
+  </div>
+  <div id="adBtns" hidden>
+    <button id="sNoAds" class="adbtn" data-t="removeAds">Remove ads</button>
+    <button id="sRestore" class="adbtn" data-t="restore">Restore purchases</button>
+    <button id="sAdPriv" class="adbtn" data-t="adPriv">Ad privacy choices</button>
   </div>
   <p class="note"><span data-t="contact">Contact</span>: <span style="user-select:all">hmq.developmentt@gmail.com</span></p>
   <button id="bDelAll" style="width:100%;margin-top:18px;color:#b3261e" data-t="deleteAll">Delete my data</button>
@@ -339,7 +348,7 @@ let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add(
 
 // ---------- language ----------
 const TX={
-en:{tag:"Find their secret person before they find yours.",yourName:"Your name",create:"Create a game",join:"Join with a code",mySets:"My people",makeOwn:"Make your own people",addOwn:"+ Make your own people",ownHelp:"Type names. Add a photo if you want. You need at least 12 people.",how:"How to play",settings:"Settings",newGame:"New game",whichPeople:"Which people",howMany:"How many faces",getCode:"Get a code",enterCode:"Enter the code from your friend",joinBtn:"Join",lobby:"Waiting room",shareCode:"Give this code to your friends so they can join from their phones:",copy:"Copy code",start:"Start game",yours:"Yours",setsNote:"Make your own set of people: family, class, team. Names are saved on this phone. Photos are optional and are never saved.",newSet:"New set",editSet:"Edit set",setName:"Set name",addPerson:"Add person",save:"Save",deleteSet:"Delete this set",language:"Language",privacy:"Privacy policy",deleteAll:"Delete my data",
+en:{removeAds:"Remove ads",restore:"Restore purchases",adPriv:"Ad privacy choices",adNote:"In the iPhone app, Google AdMob shows ads on the home screen and sometimes after a round. The ads are not personalised and the app does not track you. Remove ads is a one-time purchase.",thanks:"Thank you! Ads are removed.",restored:"Purchases restored.",nothing:"Nothing to restore.",noPriv:"No ad privacy choices are needed in your region.",e_unavailable:"The store is not available right now. Try again later.",e_pending:"Waiting for approval.",e_unverified:"The purchase could not be checked.",tag:"Find their secret person before they find yours.",yourName:"Your name",create:"Create a game",join:"Join with a code",mySets:"My people",makeOwn:"Make your own people",addOwn:"+ Make your own people",ownHelp:"Type names. Add a photo if you want. You need at least 12 people.",how:"How to play",settings:"Settings",newGame:"New game",whichPeople:"Which people",howMany:"How many faces",getCode:"Get a code",enterCode:"Enter the code from your friend",joinBtn:"Join",lobby:"Waiting room",shareCode:"Give this code to your friends so they can join from their phones:",copy:"Copy code",start:"Start game",yours:"Yours",setsNote:"Make your own set of people: family, class, team. Names are saved on this phone. Photos are optional and are never saved.",newSet:"New set",editSet:"Edit set",setName:"Set name",addPerson:"Add person",save:"Save",deleteSet:"Delete this set",language:"Language",privacy:"Privacy policy",deleteAll:"Delete my data",
 privShort:"Names in your sets stay on this phone. Photos are optional and never saved. When you play online, your name and the game's names and photos go straight to the other players' phones. A free connection service only passes the code so phones can find each other.",
 classic:"Classic faces",classicSub:"36 drawn faces",people:n=>n+" people",needName:"Type your name first.",needPeople:(n)=>"This set needs at least "+n+" people for that size.",connecting:"Connecting...",noNet:"Could not connect. Check the internet and try again.",badCode:"No game with that code. Check it and try again.",full:"That game is full (8 players).",started:"That game has already started.",
 you:"you",host:"host",players:n=>n+" of 8 players",needTwo:"You need at least 2 players.",waitHost:"Waiting for the host to start...",copied:"Code copied",
@@ -364,7 +373,7 @@ privShort:"Names in your groups stay on this phone. Photos are optional and neve
 delAllQ:"Delete all your saved groups and settings on this phone?",joinHelp:"The code has 5 letters. Ask the player who made the game.",gotIt:"Got it",howOwnT:"Play with your own people",howOwn:"On the home screen tap Make your own people. Type the names of your family or class, then Save and play.",
 guessBanner:"Tap the person you think it is",shareCode:"Tell your friends this code. They tap Join with a code on their phones.",
 howSteps:["One player taps Create a game and gets a code.","Friends tap Join with a code and type it on their phones.","Everyone gets a secret person. You find the person of the player shown at the top.","Ask yes or no questions, like: Does your person wear glasses?","Tap people to put them down when it can't be them.","When you know, tap I know who it is! Right and you win. Wrong and you are out."]},
-ar:{tag:"اعثر على الشخص السري قبل أن يعثروا على شخصك.",yourName:"اسمك",create:"إنشاء لعبة",join:"انضم برمز",mySets:"أشخاصي",makeOwn:"اصنع أشخاصك",addOwn:"+ اصنع أشخاصك",ownHelp:"اكتب الأسماء. أضف صورة إن أردت. تحتاج 12 شخصاً على الأقل.",how:"طريقة اللعب",settings:"الإعدادات",newGame:"لعبة جديدة",whichPeople:"أي أشخاص",howMany:"عدد الوجوه",getCode:"احصل على رمز",enterCode:"أدخل الرمز من صديقك",joinBtn:"انضم",lobby:"غرفة الانتظار",shareCode:"أعطِ هذا الرمز لأصدقائك لينضموا من هواتفهم:",copy:"نسخ الرمز",start:"ابدأ اللعبة",yours:"شخصك",setsNote:"اصنع مجموعتك من الأشخاص: العائلة، الصف، الفريق. الأسماء تُحفظ على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً.",newSet:"مجموعة جديدة",editSet:"تعديل المجموعة",setName:"اسم المجموعة",addPerson:"إضافة شخص",save:"حفظ",deleteSet:"حذف هذه المجموعة",language:"اللغة",privacy:"سياسة الخصوصية",deleteAll:"حذف بياناتي",
+ar:{removeAds:"إزالة الإعلانات",restore:"استعادة المشتريات",adPriv:"خيارات خصوصية الإعلانات",adNote:"في تطبيق iPhone، يعرض Google AdMob إعلانات في الشاشة الرئيسية وأحياناً بعد الجولة. الإعلانات غير مخصصة والتطبيق لا يتتبعك. إزالة الإعلانات شراء لمرة واحدة.",thanks:"شكراً لك! تمت إزالة الإعلانات.",restored:"تمت استعادة المشتريات.",nothing:"لا يوجد ما يُستعاد.",noPriv:"لا حاجة لخيارات خصوصية الإعلانات في منطقتك.",e_unavailable:"المتجر غير متاح الآن. حاول لاحقاً.",e_pending:"بانتظار الموافقة.",e_unverified:"تعذر التحقق من الشراء.",tag:"اعثر على الشخص السري قبل أن يعثروا على شخصك.",yourName:"اسمك",create:"إنشاء لعبة",join:"انضم برمز",mySets:"أشخاصي",makeOwn:"اصنع أشخاصك",addOwn:"+ اصنع أشخاصك",ownHelp:"اكتب الأسماء. أضف صورة إن أردت. تحتاج 12 شخصاً على الأقل.",how:"طريقة اللعب",settings:"الإعدادات",newGame:"لعبة جديدة",whichPeople:"أي أشخاص",howMany:"عدد الوجوه",getCode:"احصل على رمز",enterCode:"أدخل الرمز من صديقك",joinBtn:"انضم",lobby:"غرفة الانتظار",shareCode:"أعطِ هذا الرمز لأصدقائك لينضموا من هواتفهم:",copy:"نسخ الرمز",start:"ابدأ اللعبة",yours:"شخصك",setsNote:"اصنع مجموعتك من الأشخاص: العائلة، الصف، الفريق. الأسماء تُحفظ على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً.",newSet:"مجموعة جديدة",editSet:"تعديل المجموعة",setName:"اسم المجموعة",addPerson:"إضافة شخص",save:"حفظ",deleteSet:"حذف هذه المجموعة",language:"اللغة",privacy:"سياسة الخصوصية",deleteAll:"حذف بياناتي",
 privShort:"أسماء مجموعاتك تبقى على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً. عند اللعب عبر الإنترنت يذهب اسمك وأسماء وصور اللعبة مباشرة إلى هواتف اللاعبين الآخرين. خدمة اتصال مجانية تمرر الرمز فقط لتجد الهواتف بعضها.",
 classic:"الوجوه الأساسية",classicSub:"36 وجهاً مرسوماً",people:n=>n+" شخص",needName:"اكتب اسمك أولاً.",needPeople:n=>"هذه المجموعة تحتاج "+n+" أشخاص على الأقل لهذا العدد.",connecting:"جارٍ الاتصال...",noNet:"تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.",badCode:"لا توجد لعبة بهذا الرمز. تحقق منه وحاول مجدداً.",full:"اللعبة ممتلئة (8 لاعبين).",started:"اللعبة بدأت بالفعل.",
 you:"أنت",host:"المضيف",players:n=>n+" من 8 لاعبين",needTwo:"تحتاج لاعبين اثنين على الأقل.",waitHost:"بانتظار المضيف ليبدأ...",copied:"تم نسخ الرمز",
@@ -440,7 +449,7 @@ function faceHTML(p,i,cls=''){return '<button class="f '+cls+'" data-i="'+i+'"><
 $('hero').innerHTML=[0,7,2,13,4,9].map(i=>faceSVG(CLASSIC[i])).join('');
 
 // ---------- screens ----------
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);wake(id==='sLobby'||id==='sGame')}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);try{banner(id==='sHome')}catch(e){}wake(id==='sLobby'||id==='sGame')}
 // keep the screen awake in the waiting room and in a game (the host phone runs the game)
 let wl=null,wantWL=false,wlBusy=false;
 async function wake(on){if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.native)try{window.webkit.messageHandlers.native.postMessage({cmd:'awake',on:!!on})}catch(e){}wantWL=on;if(wlBusy)return;wlBusy=true;try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null});if(!wantWL){const w=wl;wl=null;await w.release()}}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}wlBusy=false}
@@ -705,7 +714,7 @@ function renderGame(){const v=V,me=myId,tgt=targetOf(me,v.players);
     $('gCancel').onclick=()=>{guessMode=false;pick=-1;renderGame()};$('gGo').onclick=()=>{if(pick<0)return;send({t:'guess',i:pick});guessMode=false;pick=-1};return}
   a.innerHTML='<button class="p" id="bKnow">'+esc(t('iKnow'))+'</button>';
   $('bKnow').onclick=()=>{guessMode=true;pick=-1;renderGame()}}
-function renderEnd(){const v=V,me=myId;const win=v.winner;
+function renderEnd(){const v=V,me=myId;const win=v.winner;roundEnded(v.gid);
   const title=v.reason==='notEnough'?t('notEnough'):(win===me?t('winYou'):t('winOther',nameOf(win,v.players)));
   const rev=v.secrets?v.players.map(p=>{const s=deck[v.secrets[p.id]];return s?'<div class="f"><div class="pic">'+picHTML(s)+'</div><div class="nm">'+esc(s.n)+'</div><small>'+esc(p.name)+'</small></div>':''}).join(''):'';
   $('act').innerHTML='<div class="card"><h2 style="margin:0 0 6px">'+esc(title)+'</h2><p class="note">'+esc(t('secrets'))+'</p><div class="reveal">'+rev+'</div><div class="row">'+(isHost&&v.players.length>=2?'<button class="p" id="eAgain">'+esc(t('again'))+'</button>':'')+'<button id="eHome">'+esc(t('home'))+'</button></div>'+(!isHost?'<p class="note">'+esc(t('waitAgain'))+'</p>':'')+'</div>';
@@ -716,6 +725,29 @@ let lastSend=0;const sendChat=()=>{const m=$('chatIn').value.trim();if(!m)return
 $('chatGo').onclick=sendChat;$('chatIn').onkeydown=e=>{if(e.key==='Enter')sendChat()};
 $('modal').onclick=e=>{if(e.target===$('modal')&&!$('aYes'))closeModal()};
 applyLang();
+
+// ---------- iPhone app only: ads (Google AdMob, non-personalised) and Remove ads. The web version has no ads. ----------
+const REMOVE_ADS='com.hmqdevelopment.facehunt.removeads';
+const cbs={};let nN=0,lastAd=Date.now(),banT=0,lastGid=null,ended=0;
+window.__native=(id,res)=>{const f=cbs[id];if(f){delete cbs[id];f(res||{})}};
+window.__nativeGrant=id=>{if(id===REMOVE_ADS)setNoAds(true)};
+function native(cmd,data){return new Promise(res=>{if(!isApp){res({});return}const id=++nN;cbs[id]=res;try{window.webkit.messageHandlers.native.postMessage({id,cmd,data:data||{}})}catch(e){delete cbs[id];res({})}})}
+function noAds(){return !!store.get('fh.noAds',false)}
+function setBan(px){document.documentElement.style.setProperty('--ban',px+'px')}
+// Banner on the home screen only, never during a game.
+function banner(on){clearTimeout(banT);if(!isApp)return;const want=on&&!noAds();
+  native('banner',{show:want}).then(r=>{if(!want){setBan(0);return}if(r.height)setBan(r.height+8);else{setBan(60);banT=setTimeout(()=>{if($('sHome').classList.contains('on'))banner(true)},2000)}})}
+function setNoAds(on){store.set('fh.noAds',!!on);native('config',{noAds:!!on});$('bNoAds').hidden=!isApp||!!on;$('sNoAds').hidden=!isApp||!!on;if(on)banner(false)}
+// A full-screen ad only after a round has ended (never mid-game): every 2nd finished round, at most once every 2 minutes.
+function roundEnded(gid){if(gid===lastGid)return;lastGid=gid;ended++;if(!isApp||noAds()||ended%2!==0)return;
+  setTimeout(async()=>{if(!V||V.phase!=='end'||Date.now()-lastAd<120000)return;const r=await native('interstitial');if(r.shown)lastAd=Date.now()},3500)}
+function once(f){let busy=false;return async(...a)=>{if(busy)return;busy=true;try{await f(...a)}finally{busy=false}}}
+const buyNoAds=once(async()=>{const r=await native('buy',{id:REMOVE_ADS});if(r.ok){setNoAds(true);toast(t('thanks'))}else if(r.error)toast(['unavailable','pending','unverified'].includes(r.error)?t('e_'+r.error):r.error)});
+$('bNoAds').onclick=buyNoAds;$('sNoAds').onclick=buyNoAds;
+$('sRestore').onclick=once(async()=>{const r=await native('restore');if((r.owned||[]).includes(REMOVE_ADS)){setNoAds(true);toast(t('restored'))}else toast(t('nothing'))});
+$('sAdPriv').onclick=once(async()=>{const r=await native('privacyOptions');if(!r.available)toast(t('noPriv'))});
+if(isApp){$('adNote').hidden=false;$('adBtns').hidden=false;setNoAds(noAds());banner($('sHome').classList.contains('on'));
+  native('products').then(r=>{const pr=(r.prices||{})[REMOVE_ADS];if(pr)$('noAdsPrice').textContent='· '+pr;if((r.owned||[]).includes(REMOVE_ADS))setNoAds(true)})}
 
 }
 </script>
