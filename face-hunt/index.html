@@ -61,6 +61,8 @@ label.l{font-weight:650;font-size:14px;color:var(--soft);display:block;margin:6p
 .f.down .pic{background:repeating-linear-gradient(45deg,#e8553e 0 7px,#cf432e 7px 14px)}.f.down .pic>*{visibility:hidden}
 #bKnow{width:100%;min-height:58px;font-size:19px}
 #gTurn{font-size:20px}
+.own{background:var(--sun);color:var(--ink);box-shadow:0 3px 0 #c99a1e;font-size:17px}
+.set.add{border:2px dashed var(--acc);background:#fff7f4;color:var(--acc);justify-content:center;font-weight:750;min-height:56px}
 .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.links button{background:none;box-shadow:none;color:var(--acc2);text-decoration:underline;min-height:44px;padding:6px 10px;font-weight:600}
 .f.down .nm{opacity:.4;text-decoration:line-through}
 .f.pick{outline:4px solid var(--acc);outline-offset:-4px}
@@ -115,9 +117,9 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;bor
   <div class="col" style="margin-top:14px">
     <button class="p" id="bCreate" data-t="create">Create a game</button>
     <button class="g" id="bJoin" data-t="join">Join with a code</button>
+    <button class="own" id="bOwn" data-t="makeOwn">Make your own people</button>
     <div class="links">
       <button id="bHow" data-t="how">How to play</button>
-      <button id="bSets" data-t="mySets">My people</button>
       <button id="bSettings" data-t="settings">Settings</button>
     </div>
   </div>
@@ -183,6 +185,7 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;bor
   <div class="top"><button class="back" id="bEditBack" aria-label="Back">&larr;</button><h2 data-t="editSet">Edit set</h2></div>
   <label class="l" for="setName" data-t="setName">Set name</label>
   <input type="text" id="setName" maxlength="24">
+  <p class="note" data-t="ownHelp" style="font-weight:600;color:var(--ink)"></p>
   <p class="note" id="pplCount"></p>
   <p class="note kids" data-t="photoOk">Photos are optional. We never save them.</p>
   <div class="ppl" id="ppl"></div>
@@ -276,7 +279,7 @@ let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add(
 
 // ---------- language ----------
 const TX={
-en:{tag:"Find their secret person before they find yours.",yourName:"Your name",create:"Create a game",join:"Join with a code",mySets:"My people",how:"How to play",settings:"Settings",newGame:"New game",whichPeople:"Which people",howMany:"How many faces",getCode:"Get a code",enterCode:"Enter the code from your friend",joinBtn:"Join",lobby:"Waiting room",shareCode:"Give this code to your friends so they can join from their phones:",copy:"Copy code",start:"Start game",yours:"Yours",setsNote:"Make your own set of people: family, class, team. Names are saved on this phone. Photos are optional and are never saved.",newSet:"New set",editSet:"Edit set",setName:"Set name",addPerson:"Add person",save:"Save",deleteSet:"Delete this set",language:"Language",privacy:"Privacy policy",deleteAll:"Delete my data",
+en:{tag:"Find their secret person before they find yours.",yourName:"Your name",create:"Create a game",join:"Join with a code",mySets:"My people",makeOwn:"Make your own people",addOwn:"+ Make your own people",ownHelp:"Type names. Add a photo if you want. You need at least 12 people.",how:"How to play",settings:"Settings",newGame:"New game",whichPeople:"Which people",howMany:"How many faces",getCode:"Get a code",enterCode:"Enter the code from your friend",joinBtn:"Join",lobby:"Waiting room",shareCode:"Give this code to your friends so they can join from their phones:",copy:"Copy code",start:"Start game",yours:"Yours",setsNote:"Make your own set of people: family, class, team. Names are saved on this phone. Photos are optional and are never saved.",newSet:"New set",editSet:"Edit set",setName:"Set name",addPerson:"Add person",save:"Save",deleteSet:"Delete this set",language:"Language",privacy:"Privacy policy",deleteAll:"Delete my data",
 privShort:"Names in your sets stay on this phone. Photos are optional and never saved. When you play online, your name and the game's names and photos go straight to the other players' phones. A free connection service only passes the code so phones can find each other.",
 classic:"Classic faces",classicSub:"36 drawn faces",people:n=>n+" people",needName:"Type your name first.",needPeople:(n)=>"This set needs at least "+n+" people for that size.",connecting:"Connecting...",noNet:"Could not connect. Check the internet and try again.",badCode:"No game with that code. Check it and try again.",full:"That game is full (8 players).",started:"That game has already started.",
 you:"you",host:"host",players:n=>n+" of 8 players",needTwo:"You need at least 2 players.",waitHost:"Waiting for the host to start...",copied:"Code copied",
@@ -289,7 +292,7 @@ leaveQ:"Leave this game?",leave:"Leave",stay:"Stay",delAllQ:"Delete all your sav
 remove:"Remove",removeQ:n=>"Remove "+n+" from this game?",removed:"You were removed from the game.",logKicked:a=>"<b>"+a+"</b> was removed by the host.",banned:"You can't join this game.",mute:"Mute",unmute:"Unmute",muted:"muted",report:"Report",players2:"Players",reportTitle:n=>"Report "+n,reportBody:"If someone was rude or shared something bad, email us. Write the game code and what happened. We read every report.",emailUs:"Email us",close:"Close",logLost:a=>"<b>"+a+"</b> lost connection. Their seat is kept for 2 minutes.",logBack:a=>"<b>"+a+"</b> is back.",away:"away",rejoin:"Rejoin",photoOk:"Photos are optional. We never save them: they are not kept on this phone after you close the game, and they are never sent to us. Only add photos of people who said yes.",kidsBest:"Best for kids: no chat at all.",qFor:n=>"Question for "+n,chatAll:"Chat with everyone",contact:"Contact",
 qs:["Glasses?","Hat?","Beard?","Long hair?","Dark hair?","Earrings?","Brown eyes?","Smiling?"],
 howSteps:["One player taps Create a game and gets a code.","Friends type the code on their phones to join.","Everyone gets a secret person. Find the person of the player shown at the top.","Talk and ask yes or no questions, like: Does your person wear glasses?","Tap people to put them down when it can't be them.","When you know, tap I know who it is! and pick them. Right and you win. Wrong and you are out."]},
-ar:{tag:"اعثر على الشخص السري قبل أن يعثروا على شخصك.",yourName:"اسمك",create:"إنشاء لعبة",join:"انضم برمز",mySets:"أشخاصي",how:"طريقة اللعب",settings:"الإعدادات",newGame:"لعبة جديدة",whichPeople:"أي أشخاص",howMany:"عدد الوجوه",getCode:"احصل على رمز",enterCode:"أدخل الرمز من صديقك",joinBtn:"انضم",lobby:"غرفة الانتظار",shareCode:"أعطِ هذا الرمز لأصدقائك لينضموا من هواتفهم:",copy:"نسخ الرمز",start:"ابدأ اللعبة",yours:"شخصك",setsNote:"اصنع مجموعتك من الأشخاص: العائلة، الصف، الفريق. الأسماء تُحفظ على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً.",newSet:"مجموعة جديدة",editSet:"تعديل المجموعة",setName:"اسم المجموعة",addPerson:"إضافة شخص",save:"حفظ",deleteSet:"حذف هذه المجموعة",language:"اللغة",privacy:"سياسة الخصوصية",deleteAll:"حذف بياناتي",
+ar:{tag:"اعثر على الشخص السري قبل أن يعثروا على شخصك.",yourName:"اسمك",create:"إنشاء لعبة",join:"انضم برمز",mySets:"أشخاصي",makeOwn:"اصنع أشخاصك",addOwn:"+ اصنع أشخاصك",ownHelp:"اكتب الأسماء. أضف صورة إن أردت. تحتاج 12 شخصاً على الأقل.",how:"طريقة اللعب",settings:"الإعدادات",newGame:"لعبة جديدة",whichPeople:"أي أشخاص",howMany:"عدد الوجوه",getCode:"احصل على رمز",enterCode:"أدخل الرمز من صديقك",joinBtn:"انضم",lobby:"غرفة الانتظار",shareCode:"أعطِ هذا الرمز لأصدقائك لينضموا من هواتفهم:",copy:"نسخ الرمز",start:"ابدأ اللعبة",yours:"شخصك",setsNote:"اصنع مجموعتك من الأشخاص: العائلة، الصف، الفريق. الأسماء تُحفظ على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً.",newSet:"مجموعة جديدة",editSet:"تعديل المجموعة",setName:"اسم المجموعة",addPerson:"إضافة شخص",save:"حفظ",deleteSet:"حذف هذه المجموعة",language:"اللغة",privacy:"سياسة الخصوصية",deleteAll:"حذف بياناتي",
 privShort:"أسماء مجموعاتك تبقى على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً. عند اللعب عبر الإنترنت يذهب اسمك وأسماء وصور اللعبة مباشرة إلى هواتف اللاعبين الآخرين. خدمة اتصال مجانية تمرر الرمز فقط لتجد الهواتف بعضها.",
 classic:"الوجوه الأساسية",classicSub:"36 وجهاً مرسوماً",people:n=>n+" شخص",needName:"اكتب اسمك أولاً.",needPeople:n=>"هذه المجموعة تحتاج "+n+" أشخاص على الأقل لهذا العدد.",connecting:"جارٍ الاتصال...",noNet:"تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.",badCode:"لا توجد لعبة بهذا الرمز. تحقق منه وحاول مجدداً.",full:"اللعبة ممتلئة (8 لاعبين).",started:"اللعبة بدأت بالفعل.",
 you:"أنت",host:"المضيف",players:n=>n+" من 8 لاعبين",needTwo:"تحتاج لاعبين اثنين على الأقل.",waitHost:"بانتظار المضيف ليبدأ...",copied:"تم نسخ الرمز",
@@ -373,8 +376,8 @@ if(sets.some(s=>(s.people||[]).some(p=>p.p))){sets.forEach(s=>s.people=(s.people
 function saveSets(){if(!store.set('fh.sets',sets.map(s=>({name:s.name,people:s.people.map(p=>({n:p.n}))})))){toast(t('storageFull'));return false}return true}
 let editing=null;
 function renderSets(){$('setList').innerHTML=sets.length?sets.map((s,i)=>'<div class="set"><b>'+esc(s.name||t('unnamed'))+'</b><span class="note">'+esc(t('people',s.people.length))+'</span><button data-e="'+i+'">&#9998;</button></div>').join(''):'';
-  $('setList').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openEdit(+b.dataset.e))}
-function openEdit(i){editing={i,name:i==null?'':sets[i].name,people:i==null?[{n:''},{n:''},{n:''}]:sets[i].people.map(p=>({...p}))};$('setName').value=editing.name;$('bDelSet').style.display=i==null?'none':'';renderPpl();show('sEdit')}
+  $('setList').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{editFrom='sets';openEdit(+b.dataset.e)})}
+function openEdit(i){editing={i,name:i==null?'':sets[i].name,people:i==null?Array.from({length:12},()=>({n:''})):sets[i].people.map(p=>({...p}))};$('setName').value=editing.name;$('bDelSet').style.display=i==null?'none':'';renderPpl();show('sEdit')}
 function renderPpl(){const P=editing.people;$('pplCount').textContent=t('count',P.length);
   $('ppl').innerHTML=P.map((p,i)=>'<div class="pp"><div class="th">'+(p.p?'<img alt="" src="'+p.p+'">':picHTML({n:p.n||'?'}))+'</div><input type="text" maxlength="14" data-n="'+i+'" value="'+esc(p.n)+'" placeholder="'+esc(t('yourName')==='اسمك'?'الاسم':'Name')+'"><button data-ph="'+i+'">'+(p.p?esc(t('noPhoto')):esc(t('photo')))+'</button><button data-rm="'+i+'" aria-label="'+esc(t('remove'))+'">&times;</button></div>').join('');
   $('ppl').querySelectorAll('[data-n]').forEach(e=>e.oninput=()=>{P[+e.dataset.n].n=e.value});
@@ -395,11 +398,13 @@ $('bAddP').onclick=()=>{if(editing.people.length<36){editing.people.push({n:''})
 $('bSaveSet').onclick=()=>{const people=editing.people.map(p=>({n:clean((p.n||'').trim().slice(0,14)),...(p.p?{p:p.p}:{})})).filter(p=>p.n);
   const s={name:clean($('setName').value.trim().slice(0,24))||t('unnamed'),people};const old=sets.slice();
   if(editing.i==null)sets.push(s);else sets[editing.i]=s;
-  if(!saveSets()){sets=old;return}toast(t('saved')+(people.length<12?' - '+t('min'):''));renderSets();show('sSets')};
-$('bEditBack').onclick=()=>show('sSets');
+  if(!saveSets()){sets=old;return}toast(t('saved')+(people.length<12?' - '+t('min'):''));renderSets();
+  if(editFrom==='create'){pickSet=editing.i==null?sets.length-1:editing.i;renderCreate();show('sCreate')}else show('sSets')};
+let editFrom='sets';
+$('bEditBack').onclick=()=>{if(editFrom==='create'){renderCreate();show('sCreate')}else show('sSets')};
 $('bDelSet').onclick=()=>ask2(t('delSetQ'),t('del'),t('cancel'),()=>{sets.splice(editing.i,1);saveSets();renderSets();show('sSets')},true);
-$('bNewSet').onclick=()=>openEdit(null);
-$('bSets').onclick=()=>{renderSets();show('sSets')};
+$('bNewSet').onclick=()=>{editFrom='sets';openEdit(null)};
+$('bOwn').onclick=()=>{renderSets();if(!sets.length){editFrom='sets';openEdit(null)}else show('sSets')};
 
 // ---------- settings ----------
 $('langPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;store.set('fh.lang',lang);applyLang()});
@@ -411,7 +416,8 @@ $('bHow').onclick=()=>show('sHow');
 let pickSet=-1,pickSize=12,pickMode='person';
 function renderCreate(){const opts=[{name:t('classic'),sub:t('classicSub'),n:36}].concat(sets.map(s=>({name:s.name,sub:t('people',s.people.length),n:s.people.length})));
   if(pickSet>=sets.length)pickSet=-1;
-  $('setPick').innerHTML=opts.map((o,i)=>'<button class="set'+((i-1)===pickSet?' on':'')+'" data-k="'+(i-1)+'" style="text-align:start;'+((i-1)===pickSet?'outline:3px solid var(--acc)':'')+'"><b>'+esc(o.name)+'</b><span class="note">'+esc(o.sub)+'</span></button>').join('');
+  $('setPick').innerHTML=opts.map((o,i)=>'<button class="set'+((i-1)===pickSet?' on':'')+'" data-k="'+(i-1)+'" style="text-align:start;'+((i-1)===pickSet?'outline:3px solid var(--acc)':'')+'"><b>'+esc(o.name)+'</b><span class="note">'+esc(o.sub)+'</span></button>').join('')+'<button class="set add" id="bAddOwn">'+esc(t('addOwn'))+'</button>';
+  $('bAddOwn').onclick=()=>{editFrom='create';openEdit(null)};
   $('setPick').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{pickSet=+b.dataset.k;renderCreate()});
   const have=pickSet<0?36:sets[pickSet].people.length;
   $('sizePick').querySelectorAll('button').forEach(b=>{const s=+b.dataset.s;b.disabled=s>have;b.classList.toggle('on',s===pickSize)});
