@@ -56,7 +56,12 @@ label.l{font-weight:650;font-size:14px;color:var(--soft);display:block;margin:6p
 .f .pic .ini{font-size:28px;font-weight:800;color:#fff}
 .f .nm{font-size:12px;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.3}
 #grid.s36 .nm,#grid.s24 .nm{font-size:10.5px}
-.f.down .pic{filter:grayscale(1) brightness(.45)}
+.f{transition:transform .22s,opacity .22s}
+.f.down{transform:perspective(320px) rotateX(55deg) scale(.92);opacity:.55}
+.f.down .pic{background:repeating-linear-gradient(45deg,#e8553e 0 7px,#cf432e 7px 14px)}.f.down .pic>*{visibility:hidden}
+#bKnow{width:100%;min-height:58px;font-size:19px}
+#gTurn{font-size:20px}
+.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.links button{background:none;box-shadow:none;color:var(--acc2);text-decoration:underline;min-height:44px;padding:6px 10px;font-weight:600}
 .f.down .nm{opacity:.4;text-decoration:line-through}
 .f.pick{outline:4px solid var(--acc);outline-offset:-4px}
 #act{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px;margin-top:10px}
@@ -110,11 +115,11 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;bor
   <div class="col" style="margin-top:14px">
     <button class="p" id="bCreate" data-t="create">Create a game</button>
     <button class="g" id="bJoin" data-t="join">Join with a code</button>
-    <div class="row">
-      <button id="bSets" data-t="mySets">My people</button>
+    <div class="links">
       <button id="bHow" data-t="how">How to play</button>
+      <button id="bSets" data-t="mySets">My people</button>
+      <button id="bSettings" data-t="settings">Settings</button>
     </div>
-    <button id="bSettings" data-t="settings">Settings</button>
   </div>
   <p class="err" id="homeErr"></p>
 </section>
@@ -267,7 +272,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 
 // logo intro
-(function(){const l=$('logo');setTimeout(()=>{l.classList.add('off');setTimeout(()=>l.remove(),700)},1500)})();
+(function(){const l=$('logo');if((window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.native)||/^#shot/.test(location.hash)){l.remove();return}setTimeout(()=>{l.classList.add('off');setTimeout(()=>l.remove(),700)},1500)})();
 
 // ---------- language ----------
 const TX={
@@ -278,12 +283,12 @@ you:"you",host:"host",players:n=>n+" of 8 players",needTwo:"You need at least 2 
 yourTurn:"Your turn",turnOf:n=>n+"'s turn",youFind:n=>"You are finding "+n+"'s person",askPh:"Ask a yes or no question",ask:"Ask",guess:"Guess",guessHelp:"Tap the face you think it is, then confirm.",confirmGuess:n=>"Guess "+n,cancel:"Cancel",flipHelp:"Tap faces to flip them down.",
 howPlay:"How will you play?",mPerson:"Together in person",mPersonSub:"Phones side by side. Ask your questions out loud.",mChat:"Chat in the app",mChatSub:"Type your questions and chat. Bad words are hidden.",modeP:"In person",modeC:"Chat",askLoud:"Ask your question out loud, then tap I asked.",iAsked:"I asked",askedLoud:"asked you a question out loud.",logLoud:(a,b)=>"<b>"+a+"</b> asked <b>"+b+"</b> out loud",chatPh:"Message",sendMsg:"Send",slow:"Slow down a little.",
 waitAnswer:n=>"Waiting for "+n+" to answer...",asksYou:n=>n+" asks you:",yes:"Yes",no:"No",
-logAsk:(a,b,q)=>"<b>"+a+"</b> asked <b>"+b+"</b>: "+q,logWrong:(a,n)=>"<b>"+a+"</b> guessed "+n+". Wrong!",logLeft:a=>"<b>"+a+"</b> left the game.",
+findBig:n=>"Find "+n+"'s person",tapDown:"Ask yes or no questions. Tap a person to put them down.",iKnow:"I know who it is!",pickOne:"Tap the person you think it is.",youOut:"Wrong guess, you are out. Watch the others play.",logOut:(a,n)=>"<b>"+a+"</b> guessed "+n+". Wrong, out!",logAsk:(a,b,q)=>"<b>"+a+"</b> asked <b>"+b+"</b>: "+q,logWrong:(a,n)=>"<b>"+a+"</b> guessed "+n+". Wrong!",logLeft:a=>"<b>"+a+"</b> left the game.",
 winYou:"You found it!",winOther:n=>n+" wins!",secrets:"Everyone's secret person",again:"Play again",home:"Home",waitAgain:"The host can start a new round.",notEnough:"Not enough players left.",hostLeft:"The host left the game.",lost:"Connection lost.",
 leaveQ:"Leave this game?",leave:"Leave",stay:"Stay",delAllQ:"Delete all your saved sets and settings on this phone?",del:"Delete",deleted:"Deleted",delSetQ:"Delete this set?",saved:"Saved",photo:"Photo",noPhoto:"Remove photo",remove:"Remove",min:"Add at least 12 people to play.",tooBig:"Photo could not be read.",storageFull:"Not enough space on this phone to save. Try fewer photos.",count:n=>n+" people (max 36)",unnamed:"Unnamed",
 remove:"Remove",removeQ:n=>"Remove "+n+" from this game?",removed:"You were removed from the game.",logKicked:a=>"<b>"+a+"</b> was removed by the host.",banned:"You can't join this game.",mute:"Mute",unmute:"Unmute",muted:"muted",report:"Report",players2:"Players",reportTitle:n=>"Report "+n,reportBody:"If someone was rude or shared something bad, email us. Write the game code and what happened. We read every report.",emailUs:"Email us",close:"Close",logLost:a=>"<b>"+a+"</b> lost connection. Their seat is kept for 2 minutes.",logBack:a=>"<b>"+a+"</b> is back.",away:"away",rejoin:"Rejoin",photoOk:"Photos are optional. We never save them: they are not kept on this phone after you close the game, and they are never sent to us. Only add photos of people who said yes.",kidsBest:"Best for kids: no chat at all.",qFor:n=>"Question for "+n,chatAll:"Chat with everyone",contact:"Contact",
 qs:["Glasses?","Hat?","Beard?","Long hair?","Dark hair?","Earrings?","Brown eyes?","Smiling?"],
-howSteps:["One player taps Create a game, picks the people and 12, 24 or 36 faces, and gets a code.","Friends tap Join with a code on their own phones and type the code. Up to 8 players.","Everyone gets a secret person. You try to find the person of the player after you.","On your turn, ask that player one yes or no question. They answer Yes or No.","Tap faces to flip down the ones it can't be.","When you are sure, tap Guess and pick the face. Right and you win. Wrong and your turn ends."]},
+howSteps:["One player taps Create a game and gets a code.","Friends type the code on their phones to join.","Everyone gets a secret person. Find the person of the player shown at the top.","Talk and ask yes or no questions, like: Does your person wear glasses?","Tap people to put them down when it can't be them.","When you know, tap I know who it is! and pick them. Right and you win. Wrong and you are out."]},
 ar:{tag:"اعثر على الشخص السري قبل أن يعثروا على شخصك.",yourName:"اسمك",create:"إنشاء لعبة",join:"انضم برمز",mySets:"أشخاصي",how:"طريقة اللعب",settings:"الإعدادات",newGame:"لعبة جديدة",whichPeople:"أي أشخاص",howMany:"عدد الوجوه",getCode:"احصل على رمز",enterCode:"أدخل الرمز من صديقك",joinBtn:"انضم",lobby:"غرفة الانتظار",shareCode:"أعطِ هذا الرمز لأصدقائك لينضموا من هواتفهم:",copy:"نسخ الرمز",start:"ابدأ اللعبة",yours:"شخصك",setsNote:"اصنع مجموعتك من الأشخاص: العائلة، الصف، الفريق. الأسماء تُحفظ على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً.",newSet:"مجموعة جديدة",editSet:"تعديل المجموعة",setName:"اسم المجموعة",addPerson:"إضافة شخص",save:"حفظ",deleteSet:"حذف هذه المجموعة",language:"اللغة",privacy:"سياسة الخصوصية",deleteAll:"حذف بياناتي",
 privShort:"أسماء مجموعاتك تبقى على هذا الهاتف. الصور اختيارية ولا تُحفظ أبداً. عند اللعب عبر الإنترنت يذهب اسمك وأسماء وصور اللعبة مباشرة إلى هواتف اللاعبين الآخرين. خدمة اتصال مجانية تمرر الرمز فقط لتجد الهواتف بعضها.",
 classic:"الوجوه الأساسية",classicSub:"36 وجهاً مرسوماً",people:n=>n+" شخص",needName:"اكتب اسمك أولاً.",needPeople:n=>"هذه المجموعة تحتاج "+n+" أشخاص على الأقل لهذا العدد.",connecting:"جارٍ الاتصال...",noNet:"تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.",badCode:"لا توجد لعبة بهذا الرمز. تحقق منه وحاول مجدداً.",full:"اللعبة ممتلئة (8 لاعبين).",started:"اللعبة بدأت بالفعل.",
@@ -291,12 +296,12 @@ you:"أنت",host:"المضيف",players:n=>n+" من 8 لاعبين",needTwo:"ت
 yourTurn:"دورك",turnOf:n=>"دور "+n,youFind:n=>"أنت تبحث عن شخص "+n,askPh:"اسأل سؤالاً جوابه نعم أو لا",ask:"اسأل",guess:"خمّن",guessHelp:"اضغط على الوجه الذي تظنه ثم أكّد.",confirmGuess:n=>"خمّن "+n,cancel:"إلغاء",flipHelp:"اضغط على الوجوه لقلبها.",
 howPlay:"كيف ستلعبون؟",mPerson:"معاً وجهاً لوجه",mPersonSub:"الهواتف بجانب بعضها. اسألوا بصوت عالٍ.",mChat:"دردشة في التطبيق",mChatSub:"اكتبوا الأسئلة وتحدثوا. الكلمات السيئة تُخفى.",modeP:"وجهاً لوجه",modeC:"دردشة",askLoud:"اسأل سؤالك بصوت عالٍ ثم اضغط سألت.",iAsked:"سألت",askedLoud:"سألك سؤالاً بصوت عالٍ.",logLoud:(a,b)=>"<b>"+a+"</b> سأل <b>"+b+"</b> بصوت عالٍ",chatPh:"رسالة",sendMsg:"إرسال",slow:"تمهّل قليلاً.",
 waitAnswer:n=>"بانتظار إجابة "+n+"...",asksYou:n=>n+" يسألك:",yes:"نعم",no:"لا",
-logAsk:(a,b,q)=>"<b>"+a+"</b> سأل <b>"+b+"</b>: "+q,logWrong:(a,n)=>"<b>"+a+"</b> خمّن "+n+". خطأ!",logLeft:a=>"<b>"+a+"</b> غادر اللعبة.",
+findBig:n=>"اعثر على شخص "+n,tapDown:"اسألوا أسئلة جوابها نعم أو لا. اضغط على الشخص لتنزله.",iKnow:"عرفته!",pickOne:"اضغط على الشخص الذي تظنه.",youOut:"تخمين خاطئ، خرجت. شاهد الآخرين يلعبون.",logOut:(a,n)=>"<b>"+a+"</b> خمّن "+n+". خطأ، خرج!",logAsk:(a,b,q)=>"<b>"+a+"</b> سأل <b>"+b+"</b>: "+q,logWrong:(a,n)=>"<b>"+a+"</b> خمّن "+n+". خطأ!",logLeft:a=>"<b>"+a+"</b> غادر اللعبة.",
 winYou:"وجدته!",winOther:n=>"فاز "+n+"!",secrets:"الشخص السري لكل لاعب",again:"العب مجدداً",home:"الرئيسية",waitAgain:"يمكن للمضيف بدء جولة جديدة.",notEnough:"لم يتبق لاعبون كافون.",hostLeft:"غادر المضيف اللعبة.",lost:"انقطع الاتصال.",
 leaveQ:"مغادرة هذه اللعبة؟",leave:"مغادرة",stay:"بقاء",delAllQ:"حذف كل مجموعاتك وإعداداتك على هذا الهاتف؟",del:"حذف",deleted:"تم الحذف",delSetQ:"حذف هذه المجموعة؟",saved:"تم الحفظ",photo:"صورة",noPhoto:"إزالة الصورة",remove:"إزالة",min:"أضف 12 شخصاً على الأقل للعب.",tooBig:"تعذرت قراءة الصورة.",storageFull:"لا توجد مساحة كافية للحفظ. جرّب صوراً أقل.",count:n=>n+" شخص (الحد 36)",unnamed:"بلا اسم",
 remove:"إزالة",removeQ:n=>"إزالة "+n+" من هذه اللعبة؟",removed:"تمت إزالتك من اللعبة.",logKicked:a=>"أزال المضيف <b>"+a+"</b>.",banned:"لا يمكنك الانضمام إلى هذه اللعبة.",mute:"كتم",unmute:"إلغاء الكتم",muted:"مكتوم",report:"إبلاغ",players2:"اللاعبون",reportTitle:n=>"الإبلاغ عن "+n,reportBody:"إذا كان أحد غير مهذب أو شارك شيئاً سيئاً فراسلنا بالبريد. اكتب رمز اللعبة وما حدث. نقرأ كل بلاغ.",emailUs:"راسلنا",close:"إغلاق",logLost:a=>"انقطع اتصال <b>"+a+"</b>. مكانه محفوظ لمدة دقيقتين.",logBack:a=>"عاد <b>"+a+"</b>.",away:"غائب",rejoin:"العودة إلى اللعبة",photoOk:"الصور اختيارية. لا نحفظها أبداً: لا تبقى على هذا الهاتف بعد إغلاق اللعبة، ولا تُرسل إلينا أبداً. أضف فقط صور أشخاص وافقوا على ذلك.",kidsBest:"الأفضل للأطفال: بلا دردشة إطلاقاً.",qFor:n=>"سؤال إلى "+n,chatAll:"دردشة مع الجميع",contact:"تواصل",
 qs:["نظارة؟","قبعة؟","لحية؟","شعر طويل؟","شعر داكن؟","أقراط؟","عيون بنية؟","مبتسم؟"],
-howSteps:["لاعب يضغط إنشاء لعبة، يختار الأشخاص وعدد الوجوه 12 أو 24 أو 36، ويحصل على رمز.","الأصدقاء يضغطون انضم برمز على هواتفهم ويكتبون الرمز. حتى 8 لاعبين.","كل لاعب يحصل على شخص سري. أنت تبحث عن شخص اللاعب الذي بعدك.","في دورك اسأل ذلك اللاعب سؤالاً واحداً جوابه نعم أو لا.","اضغط على الوجوه لقلب التي لا يمكن أن تكون.","عندما تتأكد اضغط خمّن واختر الوجه. إن أصبت تفوز، وإن أخطأت ينتهي دورك."]}
+howSteps:["لاعب يضغط إنشاء لعبة ويحصل على رمز.","الأصدقاء يكتبون الرمز في هواتفهم للانضمام.","كل لاعب يحصل على شخص سري. اعثر على شخص اللاعب المكتوب في الأعلى.","تحدثوا واسألوا أسئلة جوابها نعم أو لا، مثل: هل شخصك يلبس نظارة؟","اضغط على الأشخاص لتنزلهم عندما لا يمكن أن يكونوا هم.","عندما تعرف اضغط عرفته! واختره. إن أصبت تفوز، وإن أخطأت تخرج."]}
 };
 let lang=store.get('fh.lang',(navigator.language||'en').startsWith('ar')?'ar':'en');
 const t=(k,...a)=>{const v=TX[lang][k]??TX.en[k];return typeof v==='function'?v(...a):v};
@@ -350,7 +355,7 @@ $('hero').innerHTML=[0,7,2,13,4,9].map(i=>faceSVG(CLASSIC[i])).join('');
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);wake(id==='sLobby'||id==='sGame')}
 // keep the screen awake in the waiting room and in a game (the host phone runs the game)
 let wl=null,wantWL=false,wlBusy=false;
-async function wake(on){wantWL=on;if(wlBusy)return;wlBusy=true;try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null});if(!wantWL){const w=wl;wl=null;await w.release()}}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}wlBusy=false}
+async function wake(on){if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.native)try{window.webkit.messageHandlers.native.postMessage({cmd:'awake',on:!!on})}catch(e){}wantWL=on;if(wlBusy)return;wlBusy=true;try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null});if(!wantWL){const w=wl;wl=null;await w.release()}}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}wlBusy=false}
 document.addEventListener('visibilitychange',()=>{if(wantWL&&document.visibilityState==='visible')wake(true)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 let modalKind='';function modal(html,kind=''){modalKind=kind;$('mBox').innerHTML=html;$('modal').classList.add('on')}
@@ -374,12 +379,18 @@ function renderPpl(){const P=editing.people;$('pplCount').textContent=t('count',
   $('ppl').innerHTML=P.map((p,i)=>'<div class="pp"><div class="th">'+(p.p?'<img alt="" src="'+p.p+'">':picHTML({n:p.n||'?'}))+'</div><input type="text" maxlength="14" data-n="'+i+'" value="'+esc(p.n)+'" placeholder="'+esc(t('yourName')==='اسمك'?'الاسم':'Name')+'"><button data-ph="'+i+'">'+(p.p?esc(t('noPhoto')):esc(t('photo')))+'</button><button data-rm="'+i+'" aria-label="'+esc(t('remove'))+'">&times;</button></div>').join('');
   $('ppl').querySelectorAll('[data-n]').forEach(e=>e.oninput=()=>{P[+e.dataset.n].n=e.value});
   $('ppl').querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{P.splice(+e.dataset.rm,1);renderPpl()});
-  $('ppl').querySelectorAll('[data-ph]').forEach(e=>e.onclick=()=>{const i=+e.dataset.ph;if(P[i].p){delete P[i].p;renderPpl()}else{photoFor=i;$('photoIn').value='';$('photoIn').click()}});
+  $('ppl').querySelectorAll('[data-ph]').forEach(e=>e.onclick=()=>{const i=+e.dataset.ph;if(P[i].p){delete P[i].p;renderPpl()}else{photoFor=i;pickPhoto()}});
   $('bAddP').disabled=P.length>=36}
 let photoFor=-1;
-$('photoIn').onchange=()=>{const f=$('photoIn').files[0];if(!f||photoFor<0)return;const url=URL.createObjectURL(f);const img=new Image();
-  img.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);editing.people[photoFor].p=c.toDataURL('image/jpeg',0.72);renderPpl()};
-  img.onerror=()=>{URL.revokeObjectURL(url);toast(t('tooBig'))};img.src=url};
+const isApp=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.native);
+function nat(m){try{window.webkit.messageHandlers.native.postMessage(m)}catch(e){}}
+// In the iPhone app the system photo picker is used (no camera, no photo library permission).
+function pickPhoto(){if(isApp){nat({cmd:'pickPhoto'});return}$('photoIn').value='';$('photoIn').click()}
+window.__nativePhoto=d=>{if(d&&photoFor>=0&&editing)loadPhoto(d,false)};
+$('photoIn').onchange=()=>{const f=$('photoIn').files[0];if(!f||photoFor<0)return;loadPhoto(URL.createObjectURL(f),true)};
+function loadPhoto(url,blob){const img=new Image();
+  img.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);if(blob)URL.revokeObjectURL(url);editing.people[photoFor].p=c.toDataURL('image/jpeg',0.72);renderPpl()};
+  img.onerror=()=>{if(blob)URL.revokeObjectURL(url);toast(t('tooBig'))};img.src=url}
 $('bAddP').onclick=()=>{if(editing.people.length<36){editing.people.push({n:''});renderPpl();const ins=$('ppl').querySelectorAll('input');ins[ins.length-1].focus()}};
 $('bSaveSet').onclick=()=>{const people=editing.people.map(p=>({n:clean((p.n||'').trim().slice(0,14)),...(p.p?{p:p.p}:{})})).filter(p=>p.n);
   const s={name:clean($('setName').value.trim().slice(0,24))||t('unnamed'),people};const old=sets.slice();
@@ -448,7 +459,7 @@ function lostHost(){if(!peer)return;const inGame=V&&V.phase!=='lobby';cleanup();
 
 // --- host side ---
 function sendTo(id,m){if(id==='host'){onClientData(m);return}const c=conns[id];if(c&&c.open)try{c.send(m)}catch(e){}}
-function pub(){return{t:'state',mode:H.mode,phase:H.phase,players:H.players.map(p=>({id:p.id,name:p.name,away:!!p.away})),size:H.size,setName:H.setName,gid:H.gid,log:H.log.slice(-40),turn:H.turn,pending:H.pending,winner:H.winner,secrets:H.phase==='end'?H.secrets:null,reason:H.reason||null}}
+function pub(){return{t:'state',mode:H.mode,phase:H.phase,players:H.players.map(p=>({id:p.id,name:p.name,away:!!p.away,out:!!p.out})),size:H.size,setName:H.setName,gid:H.gid,log:H.log.slice(-40),turn:H.turn,pending:H.pending,winner:H.winner,secrets:H.phase==='end'?H.secrets:null,reason:H.reason||null}}
 function hostPush(){const s=pub();H.players.forEach(p=>{if(!p.away)sendTo(p.id,s)})}
 function onHostData(c,d){if(!H||!d||typeof d!=='object')return;
   if(d.t==='hello'){const rej=why=>{try{c.send({t:'reject',why})}catch(e){}setTimeout(()=>c.close(),300)};
@@ -493,7 +504,7 @@ const nameOf=(id,list)=>(list||[]).find(p=>p.id===id)?.name||'?';
 function targetOf(id,list){const i=list.findIndex(p=>p.id===id);if(i<0)return null;for(let k=1;k<list.length;k++){const p=list[(i+k)%list.length];if(!p.away)return p.id}return null}
 function nextTurn(){const L=H.players;let i=L.findIndex(p=>p.id===H.turn);for(let k=0;k<L.length;k++){i=(i+1)%L.length;if(!L[i].away){H.turn=L[i].id;return}}}
 function sendDeck(id){const items=H.deck;for(let k=0;k<items.length;k+=6)sendTo(id,{t:'deck',gid:H.gid,at:k,total:items.length,items:items.slice(k,k+6)});if(id in H.secrets)sendTo(id,{t:'secret',gid:H.gid,i:H.secrets[id]})}
-function startRound(){H.players.filter(p=>p.away).forEach(p=>{clearTimeout(H.awayT[p.id]);delete H.awayT[p.id]});H.players=H.players.filter(p=>!p.away);
+function startRound(){H.players.filter(p=>p.away).forEach(p=>{clearTimeout(H.awayT[p.id]);delete H.awayT[p.id]});H.players=H.players.filter(p=>!p.away);H.players.forEach(p=>p.out=false);
   if(H.players.length<2)return;H.gid++;const pool=H.src.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   H.deck=pool.slice(0,H.size);H.secrets={};H.players.forEach(p=>H.secrets[p.id]=Math.floor(Math.random()*H.deck.length));
   H.phase='play';H.log=[];H.pending=null;H.winner=null;H.reason=null;H.turn=H.players[Math.floor(Math.random()*H.players.length)].id;
@@ -504,10 +515,11 @@ function act(from,d){if(d.t==='kick'&&from==='host'){kick(String(d.id||''));retu
   if(H.phase==='lobby'&&d.t==='start'&&from==='host'){startRound();return}
   if(H.phase==='end'&&d.t==='again'&&from==='host'){if(H.players.filter(p=>!p.away).length>=2)startRound();return}
   if(H.phase!=='play')return;const tgt=targetOf(from,H.players);if(!tgt)return;
-  if(d.t==='ask'&&H.turn===from&&!H.pending){const q=H.mode==='person'?'':clean(String(d.q||'').trim().slice(0,80));if(!q&&H.mode!=='person')return;H.pending={from,to:tgt,q};H.log.push({k:'ask',a:nameOf(from,H.players),b:nameOf(tgt,H.players),q});hostPush();return}
-  if(d.t==='answer'&&H.pending&&H.pending.to===from){const last=H.log.slice().reverse().find(e=>e.k==='ask');if(last&&!last.ans)last.ans=d.a==='yes'?'yes':'no';H.pending=null;nextTurn();hostPush();return}
-  if(d.t==='guess'&&H.turn===from&&!H.pending){const i=d.i|0;if(i<0||i>=H.deck.length)return;
-    if(H.secrets[tgt]===i){H.phase='end';H.winner=from}else{H.log.push({k:'wrong',a:nameOf(from,H.players),n:H.deck[i].n});nextTurn()}hostPush()}}
+  const me=H.players.find(p=>p.id===from);if(!me||me.out)return;
+  if(d.t==='guess'){const i=d.i|0;if(i<0||i>=H.deck.length)return;
+    if(H.secrets[tgt]===i){H.phase='end';H.winner=from}
+    else{me.out=true;H.log.push({k:'out',a:me.name,n:H.deck[i].n});const left=H.players.filter(p=>!p.out&&!p.away);if(left.length===1){H.phase='end';H.winner=left[0].id}}
+    hostPush()}}
 
 // --- every phone (host included) ---
 function send(m){if(isHost)act('host',m);else if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(e){}}
@@ -529,7 +541,7 @@ function renderLobby(){if(!$('sLobby').classList.contains('on'))show('sLobby');$
   $('bStart').style.display=isHost?'':'none';$('bStart').disabled=V.players.length<2;
   $('lobbyWait').textContent=isHost?(V.players.length<2?t('needTwo'):''):t('waitHost')}
 $('bStart').onclick=()=>send({t:'start'});
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast(t('copied'))}catch(e){toast(code)}};
+$('bCopy').onclick=async()=>{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.native){window.webkit.messageHandlers.native.postMessage({cmd:'copy',text:code});toast(t('copied'));return}try{await navigator.clipboard.writeText(code);toast(t('copied'))}catch(e){toast(code)}};
 function leave(){if(!isHost&&hostConn&&hostConn.open){try{hostConn.send({t:'bye'})}catch(e){}const pp=peer;peer=null;hostConn=null;setTimeout(()=>{try{pp.destroy()}catch(e){}},400)}cleanup();show('sHome')}
 $('bLeaveLobby').onclick=()=>ask2(t('leaveQ'),t('leave'),t('stay'),leave);
 $('bQuit').onclick=()=>ask2(t('leaveQ'),t('leave'),t('stay'),leave);
@@ -547,14 +559,14 @@ function reportModal(name){const href='mailto:hmq.developmentt@gmail.com?subject
 $('bPlayers').onclick=playersModal;
 
 function logHTML(e){if(e.k==='chat')return muted.has(e.a)?'':'<b>'+esc(clean(e.a))+'</b>: '+esc(clean(e.m));if(e.k==='ask'&&!e.q)return t('logLoud',esc(e.a),esc(e.b))+(e.ans?' <span class="'+e.ans+'">'+esc(t(e.ans))+'</span>':' ...');if(e.k==='ask')return t('logAsk',esc(e.a),esc(e.b),esc(clean(e.q)))+(e.ans?' <span class="'+e.ans+'">'+esc(t(e.ans))+'</span>':' ...');
-  if(e.k==='wrong')return t('logWrong',esc(e.a),esc(e.n));if(e.k==='left')return t('logLeft',esc(e.a));if(e.k==='lost')return t('logLost',esc(e.a));if(e.k==='back')return t('logBack',esc(e.a));if(e.k==='kicked')return t('logKicked',esc(e.a));return''}
+  if(e.k==='wrong')return t('logWrong',esc(e.a),esc(e.n));if(e.k==='out')return t('logOut',esc(e.a),esc(e.n));if(e.k==='left')return t('logLeft',esc(e.a));if(e.k==='lost')return t('logLost',esc(e.a));if(e.k==='back')return t('logBack',esc(e.a));if(e.k==='kicked')return t('logKicked',esc(e.a));return''}
 function renderGame(){const v=V,me=myId,tgt=targetOf(me,v.players);
   if(modalKind==='players')playersModal();
   const mySecret=secret&&secret.gid===v.gid?deck[secret.i]:null;
   $('gSecretFace').innerHTML=mySecret?'<div class="pic">'+picHTML(mySecret)+'</div><div class="nm">'+esc(mySecret.n)+'</div>':'';
   $('gSecretFace').className='f';
-  $('gTurn').textContent=v.phase==='end'?'':(v.turn===me?t('yourTurn'):t('turnOf',nameOf(v.turn,v.players)));
-  $('gTarget').textContent=tgt?t('youFind',nameOf(tgt,v.players)):'';
+  $('gTurn').textContent=tgt?t('findBig',nameOf(tgt,v.players)):'';
+  $('gTarget').textContent=v.phase==='end'?'':t('tapDown');
   const g=$('grid');g.className='s'+deck.length;
   g.innerHTML=deck.map((p,i)=>faceHTML(p,i,(down.has(i)?'down ':'')+(guessMode&&pick===i?'pick':''))).join('');
   g.querySelectorAll('.f').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(V.phase!=='play')return;
@@ -563,25 +575,13 @@ function renderGame(){const v=V,me=myId,tgt=targetOf(me,v.players);
   $('log').innerHTML=v.log.slice().reverse().map(logHTML).filter(Boolean).map(h=>'<div>'+h+'</div>').join('');
   const a=$('act');$('chatBar').style.display=v.mode==='chat'?'block':'none';$('chatIn').placeholder=t('chatPh');
   if(v.phase==='end'){if(modalKind==='answer')closeModal();return renderEnd()}
-  if(v.pending){a.innerHTML='<p class="note">'+esc(t('waitAnswer',nameOf(v.pending.to,v.players)))+'</p>';
-    if(v.pending.to===me){modal('<h3>'+esc(t('asksYou',nameOf(v.pending.from,v.players)))+'</h3><div class="bigq">'+esc(v.pending.q?clean(v.pending.q):t('askedLoud'))+'</div>'+(mySecret?'<div class="row" style="align-items:center;margin-bottom:12px"><div class="f" style="flex:none;width:70px"><div class="pic">'+picHTML(mySecret)+'</div><div class="nm">'+esc(mySecret.n)+'</div></div><span class="note">'+esc(t('yours'))+'</span></div>':'')+'<div class="row"><button class="g" id="aYes">'+esc(t('yes'))+'</button><button class="p" id="aNo">'+esc(t('no'))+'</button></div>','answer');
-      $('aYes').onclick=()=>{closeModal();send({t:'answer',a:'yes'})};$('aNo').onclick=()=>{closeModal();send({t:'answer',a:'no'})}}
-    return}
-  if(modalKind==='answer')closeModal();
-  if(v.turn!==me||!tgt){a.innerHTML='<p class="note">'+esc(t('flipHelp'))+'</p>';return}
-  if(guessMode){a.innerHTML='<p class="note">'+esc(t('guessHelp'))+'</p><div class="row"><button id="gCancel">'+esc(t('cancel'))+'</button><button class="p" id="gGo" '+(pick<0?'disabled':'')+'>'+esc(pick<0?t('guess'):t('confirmGuess',deck[pick].n))+'</button></div>';
+  const meP=v.players.find(p=>p.id===me);
+  if(meP&&meP.out){a.innerHTML='<p class="note">'+esc(t('youOut'))+'</p>';return}
+  if(!tgt){a.innerHTML='';return}
+  if(guessMode){a.innerHTML='<p class="note" style="font-weight:700">'+esc(t('pickOne'))+'</p><div class="row"><button id="gCancel">'+esc(t('cancel'))+'</button><button class="p" id="gGo" '+(pick<0?'disabled':'')+'>'+esc(pick<0?t('guess'):t('confirmGuess',deck[pick].n))+'</button></div>';
     $('gCancel').onclick=()=>{guessMode=false;pick=-1;renderGame()};$('gGo').onclick=()=>{if(pick<0)return;send({t:'guess',i:pick});guessMode=false;pick=-1};return}
-  if(v.mode==='person'){a.innerHTML='<p class="note">'+esc(t('askLoud'))+'</p><div class="row"><button class="p" id="qLoud">'+esc(t('iAsked'))+'</button><button class="g" id="gStart">'+esc(t('guess'))+'</button></div>';
-    $('qLoud').onclick=()=>send({t:'ask',q:''});$('gStart').onclick=()=>{guessMode=true;pick=-1;renderGame()};return}
-  const keepQ=$('qIn')?.value||'',hadF=document.activeElement?.id==='qIn';
-  const qs=deck.some(p=>p.c==null)?[]:t('qs');
-  a.innerHTML='<div class="card" style="outline:2px solid var(--acc);outline-offset:-2px"><label class="l" for="qIn" style="margin-top:0">'+esc(t('qFor',nameOf(tgt,v.players)))+'</label>'+(qs.length?'<div class="qs">'+qs.map(q=>'<button data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>':'')+
-   '<div class="row" style="flex-wrap:nowrap"><input type="text" id="qIn" maxlength="80" placeholder="'+esc(t('askPh'))+'" style="flex:3"><button class="p" id="qGo" style="flex:1">'+esc(t('ask'))+'</button></div></div><button class="g" id="gStart" style="width:100%;margin-top:8px">'+esc(t('guess'))+'</button>';
-  a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('qIn').value=b.dataset.q;$('qIn').focus()});
-  const sendQ=()=>{const q=$('qIn').value.trim();if(q)send({t:'ask',q})};
-  if(keepQ){$('qIn').value=keepQ}if(hadF)$('qIn').focus();
-  $('qGo').onclick=sendQ;$('qIn').onkeydown=e=>{if(e.key==='Enter')sendQ()};
-  $('gStart').onclick=()=>{guessMode=true;pick=-1;renderGame()}}
+  a.innerHTML='<button class="p" id="bKnow">'+esc(t('iKnow'))+'</button>';
+  $('bKnow').onclick=()=>{guessMode=true;pick=-1;renderGame()}}
 function renderEnd(){const v=V,me=myId;const win=v.winner;
   const title=v.reason==='notEnough'?t('notEnough'):(win===me?t('winYou'):t('winOther',nameOf(win,v.players)));
   const rev=v.secrets?v.players.map(p=>{const s=deck[v.secrets[p.id]];return s?'<div class="f"><div class="pic">'+picHTML(s)+'</div><div class="nm">'+esc(s.n)+'</div><small>'+esc(p.name)+'</small></div>':''}).join(''):'';
